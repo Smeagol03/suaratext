@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suara ke Teks</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>🎙️ Konversi Suara ke Teks</h2>
+            <div class="controls">
+                <div>
+                    <label for="lang">Bahasa</label>
+                    <select id="lang">
+                        <option value="id-ID" selected>Indonesia (id-ID)</option>
+                        <option value="en-US">English (en-US)</option>
+                        <option value="en-GB">English (en-GB)</option>
+                        <option value="ms-MY">Malay (ms-MY)</option>
+                    </select>
+                </div>
+                <div>
+                    <label><input type="checkbox" id="continuous" checked> Mode terus-menerus</label><br>
+                    <label><input type="checkbox" id="autorestart" checked> Auto-restart jika berhenti</label>
+                </div>
+                <div class="actions">
+                    <button id="startBtn" class="btn btn-primary">Mulai</button>
+                    <button id="stopBtn" class="btn btn-stop">Stop</button>
+                </div>
+                <div class="actions">
+                    <button id="copyBtn" class="btn btn-secondary">Salin</button>
+                    <button id="downloadBtn" class="btn btn-secondary">Unduh .txt</button>
+                    <button id="clearBtn" class="btn btn-secondary">Bersihkan</button>
+                </div>
+            </div>
+            <div class="status" id="status">Siap. Pastikan gunakan Chrome terbaru untuk akurasi terbaik.</div>
+            <div class="grid">
+                <div>
+                    <label>Hasil sementara</label>
+                    <div id="partial" class="area muted">—</div>
+                </div>
+                <div>
+                    <label>Catatan akhir</label>
+                    <div id="final" class="area">(Kosong)</div>
+                </div>
+            </div>
+            <div class="hint muted">
+                Tips akurasi: bicara jelas, gunakan mikrofon dekat mulut, kurangi noise. Web Speech API memerlukan
+                internet dan bisa membatasi durasi.
+            </div>
+        </div>
+    </div>
+
+    <script src="text.js"></script>
+</body>
+
+</html>
