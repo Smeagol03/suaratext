@@ -17,6 +17,9 @@ let running = false;
 let finalTranscript = "";
 let saveTimer = null;
 let restarting = false;
+// Mode dapat diubah saat runtime (disimpan di localStorage)
+let NO_SPACE_MODE = true; // tanpa spasi
+let NO_PUNCTUATION_MODE = true; // tanpa titik akhir
 
 function supportsWebSpeech() {
   return !!SpeechRecognition;
@@ -47,7 +50,18 @@ function punctuate(text) {
   let t = (text || "").trim();
   if (!t) return "";
   t = t.charAt(0).toUpperCase() + t.slice(1);
-  if (!/[.!?]$/.test(t)) t;
+  if (NO_PUNCTUATION_MODE) return t;
+  if (!/[.!?]$/.test(t)) t += ".";
+  return t;
+}
+
+function formatText(text) {
+  let t = (text || "").trim();
+  if (!t) return "";
+  if (NO_SPACE_MODE) {
+    // Hilangkan semua whitespace (spasi, tab, newline)
+    t = t.replace(/\s+/g, "");
+  }
   return t;
 }
 
@@ -95,15 +109,16 @@ function rebuildRecognition() {
       }
 
       if (res.isFinal) {
-        const sentence = punctuate(bestText);
+        const sentence = punctuate(formatText(bestText));
         finalTranscript += (finalTranscript ? " \n" : "") + sentence;
         finalEl.textContent = finalTranscript;
         scheduleSave();
       } else {
-        interim += (bestText || res[0]?.transcript || "") + " ";
+        const piece = formatText(bestText || res[0]?.transcript || "");
+        interim += piece; // tanpa spasi di antara potongan
       }
     }
-    partialEl.textContent = interim.trim() || "—";
+    partialEl.textContent = (NO_SPACE_MODE ? interim : interim.trim()) || "—";
   };
 
   recognition.onerror = (event) => {
@@ -220,10 +235,28 @@ autoRestartChk.addEventListener("change", () =>
 
 // Init
 restoreSaved();
+// Pulihkan mode dari localStorage
+try {
+  const ns = localStorage.getItem("mode-no-space");
+  if (ns !== null) NO_SPACE_MODE = ns === "1";
+  const np = localStorage.getItem("mode-no-punct");
+  if (np !== null) NO_PUNCTUATION_MODE = np === "1";
+  setStatus(`Mode: ${NO_SPACE_MODE ? "tanpa spasi" : "dengan spasi"}, ${NO_PUNCTUATION_MODE ? "tanpa titik akhir" : "dengan titik"}`);
+} catch {}
 rebuildRecognition();
 
 // Keyboard shortcuts: Ctrl+Shift+R start, Ctrl+Shift+S stop
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "r") start();
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "s") stop();
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "n") {
+    NO_SPACE_MODE = !NO_SPACE_MODE;
+    try { localStorage.setItem("mode-no-space", NO_SPACE_MODE ? "1" : "0"); } catch {}
+    setStatus(NO_SPACE_MODE ? "Mode tanpa spasi diaktifkan." : "Mode dengan spasi diaktifkan.");
+  }
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "p") {
+    NO_PUNCTUATION_MODE = !NO_PUNCTUATION_MODE;
+    try { localStorage.setItem("mode-no-punct", NO_PUNCTUATION_MODE ? "1" : "0"); } catch {}
+    setStatus(NO_PUNCTUATION_MODE ? "Mode tanpa titik akhir diaktifkan." : "Mode dengan titik akhir diaktifkan.");
+  }
 });
