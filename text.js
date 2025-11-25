@@ -241,7 +241,11 @@ try {
   if (ns !== null) NO_SPACE_MODE = ns === "1";
   const np = localStorage.getItem("mode-no-punct");
   if (np !== null) NO_PUNCTUATION_MODE = np === "1";
-  setStatus(`Mode: ${NO_SPACE_MODE ? "tanpa spasi" : "dengan spasi"}, ${NO_PUNCTUATION_MODE ? "tanpa titik akhir" : "dengan titik"}`);
+  setStatus(
+    `Mode: ${NO_SPACE_MODE ? "tanpa spasi" : "dengan spasi"}, ${
+      NO_PUNCTUATION_MODE ? "tanpa titik akhir" : "dengan titik"
+    }`
+  );
 } catch {}
 rebuildRecognition();
 
@@ -249,14 +253,26 @@ rebuildRecognition();
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "r") start();
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "s") stop();
-  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "n") {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "u") {
     NO_SPACE_MODE = !NO_SPACE_MODE;
-    try { localStorage.setItem("mode-no-space", NO_SPACE_MODE ? "1" : "0"); } catch {}
-    setStatus(NO_SPACE_MODE ? "Mode tanpa spasi diaktifkan." : "Mode dengan spasi diaktifkan.");
+    try {
+      localStorage.setItem("mode-no-space", NO_SPACE_MODE ? "1" : "0");
+    } catch {}
+    setStatus(
+      NO_SPACE_MODE
+        ? "Mode tanpa spasi diaktifkan."
+        : "Mode dengan spasi diaktifkan."
+    );
   }
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "p") {
     NO_PUNCTUATION_MODE = !NO_PUNCTUATION_MODE;
-    try { localStorage.setItem("mode-no-punct", NO_PUNCTUATION_MODE ? "1" : "0"); } catch {}
-    setStatus(NO_PUNCTUATION_MODE ? "Mode tanpa titik akhir diaktifkan." : "Mode dengan titik akhir diaktifkan.");
+    try {
+      localStorage.setItem("mode-no-punct", NO_PUNCTUATION_MODE ? "1" : "0");
+    } catch {}
+    setStatus(
+      NO_PUNCTUATION_MODE
+        ? "Mode tanpa titik akhir diaktifkan."
+        : "Mode dengan titik akhir diaktifkan."
+    );
   }
 });
